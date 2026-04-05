@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS Reminder - Appointment Confirmation System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            color: var(--gray-500);
+            font-size: 0.95rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #d97706;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--gray-300);
+            color: var(--gray-700);
+        }
+        
+        .btn-outline:hover {
+            background: var(--gray-50);
+        }
+        
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-700);
+            margin-bottom: 0.375rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            font-size: 0.9rem;
+            border: 1px solid var(--gray-300);
+            border-radius: 8px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .appointments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .appointment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--gray-50);
+            border-radius: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .appointment-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        
+        .appointment-info h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+        
+        .appointment-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: var(--gray-500);
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.625rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 9999px;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-confirmed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-rescheduled {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+        
+        .status-reminder-sent {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .appointment-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-500);
+        }
+        
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            color: var(--gray-300);
+            margin-bottom: 0.75rem;
+        }
+        
+        .demo-notice {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: #1e40af;
+        }
+        
+        .demo-notice svg {
+            flex-shrink: 0;
+        }
+        
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        @media (max-width: 600px) {
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            margin-top: 0.25rem;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.95);
+            transition: transform 0.2s;
+        }
+        
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+        
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray-400);
+            cursor: pointer;
+            line-height: 1;
+        }
+        
+        .modal-close:hover {
+            color: var(--gray-600);
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+        
+        .sms-preview {
+            background: var(--gray-900);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .sms-preview-label {
+            font-size: 0.75rem;
+            color: var(--gray-400);
+            margin-bottom: 0.5rem;
+        }
+        
+        .sms-preview-text {
+            font-size: 0.85rem;
+            color: #e5e7eb;
+            line-height: 1.5;
+        }
+        
+        .sms-preview-text a {
+            color: #60a5fa;
+            text-decoration: underline;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .appointment-item {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: var(--gray-800);
+            color: white;
+            padding: 0.875rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1001;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .toast.success {
+            background: var(--success);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📱 SMS Reminder</h1>
+            <p class="subtitle">Two-way SMS appointment confirmation system</p>
+        </header>
+        
+        <div class="demo-notice">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span><strong>Demo Mode:</strong> This is a UI prototype. In production, SMS would be sent via Twilio + backend storage.</span>
+        </div>
+        
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-value" id="totalAppts">0</div>
+                <div class="stat-label">Total Appointments</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="confirmedCount" style="color: var(--success);">0</div>
+                <div class="stat-label">Confirmed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pendingCount" style="color: var(--warning);">0</div>
+                <div class="stat-label">Pending Response</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Appointments</span>
+                <button class="btn btn-primary" onclick="openModal()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Add Appointment
+                </button>
+            </div>
+            <div class="appointments-list" id="appointmentsList">
+                <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <p>No appointments yet</p>
+                    <p style="font-size: 0.8rem; margin-top: 0.25rem;">Click "Add Appointment" to create one</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">How It Works</span>
+            </div>
+            <div style="display: grid; gap: 1rem; font-size: 0.9rem; color: var(--gray-600);">
+                <div style="display: flex; gap: 0.75rem;">
+                    <span style="background: var(--primary); color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; flex-shrink: 0;">1</span>
+                    <div><strong>Add appointments</strong> with customer name, phone, date/time</div>
+                </div>
+                <div style="display: flex; gap: 0.75rem;">
+                    <span style="background: var(--primary); color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; flex-shrink: 0;">2</span>
+                    <div><strong>Auto-send SMS reminder</strong> 24 hours before appointment</div>
+                </div>
+                <div style="display: flex; gap: 0.75rem;">
+                    <span style="background: var(--primary); color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; flex-shrink: 0;">3</span>
+                    <div><strong>One-click confirm</strong> or reschedule via SMS link</div>
+                </div>
+                <div style="display: flex; gap: 0.75rem;">
+                    <span style="background: var(--primary); color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; flex-shrink: 0;">4</span>
+                    <div><strong>Real-time status</strong> updates in dashboard</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Appointment Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">Add New Appointment</span>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="appointmentForm">
+                    <div class="form-group">
+                        <label class="form-label">Customer Name</label>
+                        <input type="text" class="form-input" id="customerName" placeholder="John Smith" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-input" id="customerPhone" placeholder="+1 (555) 123-4567" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-input" id="appointmentDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Time</label>
+                            <input type="time" class="form-input" id="appointmentTime" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Reminder Before</label>
+                        <select class="form-input" id="reminderTime">
+                            <option value="24">24 hours before</option>
+                            <option value="2">2 hours before</option>
+                            <option value="1">1 hour before</option>
+                        </select>
+                    </div>
+                    
+                    <div class="sms-preview">
+                        <div class="sms-preview-label">SMS Preview</div>
+                        <div class="sms-preview-text" id="smsPreview">
+                            Hi {name}! This is a reminder for your appointment on {date} at {time}. 
+                            <a href="#">Confirm</a> or <a href="#">Reschedule</a>: https://smsreminder.app/r/{id}
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="addAppointment()">Create Appointment</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast -->
+    <div class="toast" id="toast">Appointment added successfully!</div>
+    
+    <script>
+        // State
+        let appointments = [];
+        
+        // Demo data
+        const demoAppointments = [
+            { id: 1, name: 'Sarah Johnson', phone: '+1 (555) 234-5678', date: '2026-04-06', time: '10:00', status: 'confirmed' },
+            { id: 2, name: 'Mike Chen', phone: '+1 (555) 345-6789', date: '2026-04-07', time: '14:30', status: 'pending' },
+            { id: 3, name: 'Emily Davis', phone: '+1 (555) 456-7890', date: '2026-04-06', time: '09:00', status: 'rescheduled' }
+        ];
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load from localStorage or demo
+            const stored = localStorage.getItem('smsReminderAppointments');
+            if (stored) {
+                appointments = JSON.parse(stored);
+            } else {
+                appointments = demoAppointments;
+            }
+            renderAppointments();
+            updateStats();
+            
+            // Set default date to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('appointmentDate').value = tomorrow.toISOString().split('T')[0];
+        });
+        
+        function renderAppointments() {
+            const list = document.getElementById('appointmentsList');
+            
+            if (appointments.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <p>No appointments yet</p>
+                        <p style="font-size: 0.8rem; margin-top: 0.25rem;">Click "Add Appointment" to create one</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const statusLabels = {
+                pending: { text: 'Awaiting Response', class: 'status-pending' },
+                confirmed: { text: '✓ Confirmed', class: 'status-confirmed' },
+                rescheduled: { text: '↻ Rescheduled', class: 'status-rescheduled' },
+                'reminder-sent': { text: 'Reminder Sent', class: 'status-reminder-sent' }
+            };
+            
+            list.innerHTML = appointments.map(appt => {
+                const status = statusLabels[appt.status] || statusLabels.pending;
+                const dateObj = new Date(appt.date + 'T' + appt.time);
+                const formattedDate = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                const formattedTime = dateObj.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+                
+                return `
+                    <div class="appointment-item">
+                        <div class="appointment-info">
+                            <h4>${appt.name}</h4>
+                            <div class="appointment-meta">
+                                <span>📅 ${formattedDate}</span>
+                                <span>🕒 ${formattedTime}</span>
+                                <span>📱 ${appt.phone}</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span class="status-badge ${status.class}">${status.text}</span>
+                            <div class="appointment-actions">
+                                ${appt.status === 'pending' ? `
+                                    <button class="btn btn-success btn-sm" onclick="confirmAppointment(${appt.id})">Confirm</button>
+                                    <button class="btn btn-warning btn-sm" onclick="rescheduleAppointment(${appt.id})">Reschedule</button>
+                                ` : ''}
+                                <button class="btn btn-outline btn-sm" onclick="sendReminder(${appt.id})">📤 Send SMS</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function updateStats() {
+            document.getElementById('totalAppts').textContent = appointments.length;
+            document.getElementById('confirmedCount').textContent = appointments.filter(a => a.status === 'confirmed').length;
+            document.getElementById('pendingCount').textContent = appointments.filter(a => a.status === 'pending').length;
+        }
+        
+        function openModal() {
+            document.getElementById('modalOverlay').classList.add('active');
+            document.getElementById('customerName').focus();
+        }
+        
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.getElementById('appointmentForm').reset();
+            
+            // Set default date
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('appointmentDate').value = tomorrow.toISOString().split('T')[0];
+        }
+        
+        function addAppointment() {
+            const name = document.getElementById('customerName').value.trim();
+            const phone = document.getElementById('customerPhone').value.trim();
+            const date = document.getElementById('appointmentDate').value;
+            const time = document.getElementById('appointmentTime').value;
+            
+            if (!name || !phone || !date || !time) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            const newAppt = {
+                id: Date.now(),
+                name,
+                phone,
+                date,
+                time,
+                status: 'pending'
+            };
+            
+            appointments.unshift(newAppt);
+            saveAppointments();
+            renderAppointments();
+            updateStats();
+            closeModal();
+            showToast('Appointment added! SMS will be sent automatically.', 'success');
+        }
+        
+        function confirmAppointment(id) {
+            const appt = appointments.find(a => a.id === id);
+            if (appt) {
+                appt.status = 'confirmed';
+                saveAppointments();
+                renderAppointments();
+                updateStats();
+                showToast(`${appt.name} confirmed their appointment!`, 'success');
+            }
+        }
+        
+        function rescheduleAppointment(id) {
+            const appt = appointments.find(a => a.id === id);
+            if (appt) {
+                appt.status = 'rescheduled';
+                saveAppointments();
+                renderAppointments();
+                updateStats();
+                showToast(`${appt.name} requested to reschedule. New time: TBD`, 'success');
+            }
+        }
+        
+        function sendReminder(id) {
+            const appt = appointments.find(a => a.id === id);
+            if (appt) {
+                appt.status = 'reminder-sent';
+                saveAppointments();
+                renderAppointments();
+                updateStats();
+                showToast(`Reminder SMS sent to ${appt.phone}`, 'success');
+            }
+        }
+        
+        function saveAppointments() {
+            localStorage.setItem('smsReminderAppointments', JSON.stringify(appointments));
+        }
+        
+        function showToast(message, type = '') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show' + (type ? ' ' + type : '');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Close modal on overlay click
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) {
+                closeModal();
+            }
+        });
+        
+        // Close modal on Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
